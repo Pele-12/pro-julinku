@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pro Julinku ♥</title>
+  <style>
+    /* Pozadí a základní styl */
+    html, body {
+      height: 100%;
+    }
+    body {
+      margin: 0;
+      font-family: Arial, "Segoe UI", system-ui, sans-serif;
+      color: #fff;
+      background: radial-gradient(circle at 50% 0%, #ff9bb3, #e94e77 60%, #2a1331 100%);
+      overflow: hidden;
+    }
+
+    /* Vrstvy: srdce pod textem, text nad, tulipány úplně nahoře */
+    .falling-hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .center {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+    .tulips {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 18px;
+      z-index: 3;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.35));
+    }
+
+    /* Text a přechod */
+    h1#message {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 6vw, 64px);
+      text-shadow: 0 6px 24px rgba(0,0,0,0.35);
+      opacity: 1;
+      transition: opacity 0.6s ease;
+    }
+    p.tagline {
+      margin: 0;
+      font-size: clamp(16px, 3vw, 24px);
+      opacity: 0.9;
+    }
+
+    /* Padající srdce */
+    .heart {
+      position: absolute;
+      font-size: 20px;
+      will-change: transform, opacity;
+    }
+    @keyframes fall {
+      0%   { transform: translateY(-12vh) translateX(0) rotate(0deg); opacity: 0; }
+      10%  { opacity: 1; }
+      100% { transform: translateY(112vh) translateX(var(--drift, 0)) rotate(360deg); opacity: 0; }
+    }
+
+    /* Tulipány jemně kývají */
+    .tulip {
+      font-size: clamp(28px, 5vw, 56px);
+      animation: sway 5s ease-in-out infinite;
+    }
+    @keyframes sway {
+      0% { transform: translateX(0) rotate(0deg); }
+      50% { transform: translateX(3px) rotate(2deg); }
+      100% { transform: translateX(0) rotate(0deg); }
+    }
+  </style>
+</head>
+<body>
+  <!-- Padající srdce -->
+  <div class="falling-hearts" id="falling" aria-hidden="true"></div>
+
+  <!-- Text uprostřed -->
+  <main class="center">
+    <div>
+      <h1 id="message">Julinko moje, miluju tě ♥</h1>
+      <p class="tagline">Každé srdíčko padá jen pro tebe.</p>
+    </div>
+  </main>
+
+  <!-- Tulipány dole -->
+  <div class="tulips" aria-hidden="true">
+    <div class="tulip">🌷</div>
+    <div class="tulip">🌷</div>
+    <div class="tulip">🌷</div>
+    <div class="tulip">🌷</div>
+  </div>
+
+  <script>
+    // Spusťme, až je DOM připravený
+    window.addEventListener("DOMContentLoaded", () => {
+      // 10 vzkazů pro Julinku
+      const messages = [
+        "Julinko moje, miluju tě ♥",
+        "Julinko moje, jsem rád, že s tebou jsem",
+        "Julinko moje, vážím si každé chvíle s tebou",
+        "Julinko moje, tvůj úsměv je moje největší radost",
+        "Julinko moje, děkuju, že jsi v mém životě",
+        "Julinko moje, s tebou je každý den krásnější",
+        "Julinko moje, jsi moje největší štěstí",
+        "Julinko moje, bez tebe by byl svět prázdný",
+        "Julinko moje, jsem hrdý, že tě mám po svém boku",
+        "Julinko moje, navždy budeš moje láska"
+      ];
+      const messageEl = document.getElementById("message");
+      let i = 0;
+
+      function changeMessage() {
+        messageEl.style.opacity = 0;
+        setTimeout(() => {
+          i = (i + 1) % messages.length;
+          messageEl.textContent = messages[i];
+          messageEl.style.opacity = 1;
+        }, 600); // synchronizace s CSS transition
+      }
+      // první změna po 2s, pak každé 4s
+      setTimeout(changeMessage, 2000);
+      setInterval(changeMessage, 4000);
+
+      // Padající srdíčka
+      const container = document.getElementById("falling");
+      const COLORS = ["#ff4d6d", "#ff99aa"]; // červená, růžová
+      const SYMBOLS = ["♥","❤","💖","💘"];
+
+      function spawnHeart() {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.textContent = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+        heart.style.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+        const size = 16 + Math.random() * 22; // 16–38px
+        heart.style.fontSize = size + "px";
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        const drift = (Math.random() - 0.5) * 100; // -50 až 50px
+        heart.style.setProperty("--drift", drift + "px");
+        const duration = 6 + Math.random() * 8; // 6–14s
+        const delay = Math.random() * 1.2;
+        heart.style.animation = `fall ${duration}s linear ${delay}s forwards`;
+        container.appendChild(heart);
+        setTimeout(() => heart.remove(), (duration + delay) * 1000 + 100);
+      }
+
+      // počáteční dávka + kontinuální déšť
+      for (let k = 0; k < 18; k++) setTimeout(spawnHeart, k * 120);
+      setInterval(spawnHeart, 360);
+    });
+  </script>
+</body>
+</html>
